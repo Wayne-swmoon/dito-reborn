@@ -392,6 +392,36 @@ button,input,select,textarea{font-family:inherit}
 .qcard q{display:block;quotes:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:calc(15px + var(--fs-m));line-height:1.75;color:var(--ink-2)}
 .qcard .src{margin-top:auto;padding-top:10px;font-size:calc(12.5px + var(--fs-s));color:var(--ink-4)}
 @media (max-width:1024px){.quotes{grid-template-columns:repeat(2,1fr)}}
+/* 사례 사진 카드 (11/30) — 앞: 연출 사진 + 후기 한 줄 · 마우스를 올리거나 누르면 사례 내용 */
+.pcard{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#1a1f1e;color:#fff;cursor:pointer;isolation:isolate;outline-offset:3px}
+.pcard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .5s}
+.pcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,13,0) 38%,rgba(10,14,13,.55) 62%,rgba(10,14,13,.92) 100%);z-index:1;transition:opacity .4s}
+.pc-front{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 22px 20px;transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1)}
+.pc-q{font-size:calc(19px + var(--fs-m));font-weight:700;line-height:1.45;letter-spacing:-.03em;word-break:keep-all}
+.pc-q em{font-style:normal;color:#F2C879}
+.pc-who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:calc(13px + var(--fs-s));color:rgba(255,255,255,.78)}
+.pc-more{flex:none;font-weight:600;color:#fff;border-bottom:1px solid rgba(255,255,255,.5)}
+.pc-tag{position:absolute;top:12px;left:12px;z-index:3;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.38);font-size:11px;color:rgba(255,255,255,.85)}
+.pc-back{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:22px;background:rgba(9,40,38,.9);opacity:0;transform:translateY(16px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1);overflow:auto}
+.pc-back .seg-t{font-size:calc(12.5px + var(--fs-s));color:#9FD8CC;font-weight:600}
+.pc-back h3{margin-top:4px;font-size:calc(17px + var(--fs-m));font-weight:700}
+.pc-back dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:calc(14px + var(--fs-s))}
+.pc-back dt{color:rgba(255,255,255,.65)}
+.pc-back dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pc-back dd.hit{color:#F2C879}
+.pc-back q{display:block;quotes:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:calc(14px + var(--fs-s));line-height:1.65;color:rgba(255,255,255,.88)}
+.pcard.open .pc-tag,.pcard:focus-visible .pc-tag{opacity:0}
+@media (hover:hover){.pcard:hover .pc-tag{opacity:0}.pcard:hover>img{transform:scale(1.04);filter:blur(2px)}.pcard:hover .pc-front{opacity:0;transform:translateY(10px)}.pcard:hover .pc-back{opacity:1;transform:none}}
+.pcard:focus-visible .pc-front,.pcard.open .pc-front{opacity:0}.pcard:focus-visible .pc-back,.pcard.open .pc-back{opacity:1;transform:none}.pcard.open>img{filter:blur(2px)}
+@media (max-width:640px){
+  #cases .quotes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:4px 20px 8px;scrollbar-width:none}
+  #cases .quotes::-webkit-scrollbar{display:none}
+  #cases .quotes .pcard{flex:0 0 80%;scroll-snap-align:center;aspect-ratio:3/4}
+  .pc-back{padding:18px}.pc-back q{display:none}.pc-back dl{gap:6px 10px}
+  .pc-q{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){.pcard *,.pcard::after{transition:none!important}}
+
 @media (max-width:640px){.quotes{grid-template-columns:1fr}.mq-quote .mq-track span{height:50px;padding:0 20px}}
 .fine{margin-top:14px;font-size:calc(12.5px + var(--fs-s));color:var(--ink-4)}
 
@@ -945,8 +975,8 @@ html.font-dandi body,html.font-dandi button,html.font-dandi input,html.font-dand
   <div class="wrap">
     <div class="tabs" data-m-hide role="tablist" id="tabs" aria-label="사례 분류"></div>
     <div class="quotes" id="quotes"></div>
-    <p class="m-only m-cases-all"><a href="/guide/cases/">사례 9건 모두 보기 →</a></p>
-    <p class="fine">감면율과 월 변제금은 사례별 결과이며, 실제 결과는 소득·부양가족·재산에 따라 법원이 정합니다.</p>
+    <p class="m-only m-cases-all"><a href="/guide/cases/">사례 9건 표로 보기 →</a></p>
+    <p class="fine">감면율과 월 변제금은 사례별 결과이며, 실제 결과는 소득·부양가족·재산에 따라 법원이 정합니다. 사진은 이해를 돕기 위한 연출 이미지로 실제 의뢰인이 아닙니다.</p>
   </div>
 </section>
 
@@ -1253,15 +1283,15 @@ document.querySelectorAll('.flip-track').forEach(function(tr){var n=tr.children.
 
 /* ---------- cases data ---------- */
 var CASES=[
- {g:'job',seg:'2030 직장인 · 3천만원 구간',who:'사회초년생 C씨 (IT기업 근무)',short:'C씨',debt:3200,debtT:'3,200만원',kind:'카드론/소액대출',pay:'월 28만원 × 36개월',rate:68,res:'3개월 인가',q:'생활비로 시작된 돌려막기가 걷잡을 수 없었는데, 조기에 대응해서 원금의 상당 부분을 탕감받고 신용회복 중입니다.'},
- {g:'biz',seg:'자영업자 · 1억 이상 구간',who:'부산 식당 운영 A씨 (40대)',short:'A씨',debt:18000,debtT:'1억 8,000만원',kind:'사업자금',pay:'월 95만원 × 36개월',rate:81,res:'5개월 인가',q:'폐업 위기에서 변호사님을 만났습니다. 사업자 채무는 복잡하다던데, 깔끔하게 정리해주셔서 다시 재기할 힘을 얻었습니다.'},
- {g:'job',seg:'공무원·대기업 · 고정소득',who:'공무원 K씨 (40대 외벌이)',short:'K씨',debt:9500,debtT:'9,500만원',kind:'주식/가상화폐',pay:'월 110만원 × 36개월',rate:58,res:'4개월 인가',q:'직장에 알려질까 봐 가장 두려웠는데, 철저한 비밀 유지 속에 인가까지 무사히 마쳤습니다. 이제 급여 압류 걱정 없이 근무합니다.'},
- {g:'home',seg:'전업주부 · 생활비 채무',who:'주부 L씨 (50대 거제 거주)',short:'L씨',debt:5400,debtT:'5,400만원',kind:'가계대출/지인채무',pay:'월 15만원 × 36개월',rate:90,res:'6개월 인가',q:'남편 모르게 불어난 빚 때문에 극단적인 생각까지 했어요. 낮은 변제금으로 확정해주셔서 가족들 모르게 새 출발 했습니다.'},
- {g:'biz',seg:'프리랜서 · 소득 불규칙',who:'프리랜서 디자이너 P씨 (30대)',short:'P씨',debt:4800,debtT:'4,800만원',kind:'학자금/연체',pay:'월 32만원 × 36개월',rate:76,res:'4개월 인가',q:'소득이 일정치 않아 거절당할까 걱정했는데, 프리랜서 맞춤형으로 소득 증빙을 도와주셔서 무사히 통과되었습니다.'},
- {g:'bk',seg:'개인파산 · 기초수급자',who:'무직 S씨 (60대 창원 거주)',short:'S씨',debt:12000,debtT:'1억 2,000만원',kind:'병원비/연체',pay:'전액 면책 (0원)',rate:100,res:'7개월 확정',q:'몸이 아파 도저히 갚을 능력이 없었는데, 파산 면책으로 빚을 전부 탕감받았습니다. 이제야 다시 숨을 쉽니다.'},
- {g:'job',seg:'제조업 종사자 · 중숙련공',who:'생산직 J씨 (40대 양산 근무)',short:'J씨',debt:7800,debtT:'7,800만원',kind:'사채/카드연체',pay:'월 48만원 × 36개월',rate:78,res:'4개월 인가',q:'사채 독촉 때문에 공장까지 찾아올까 봐 매일 떨었습니다. 신청 직후 금지명령으로 독촉이 멈춘 게 가장 행복했습니다.'},
- {g:'young',seg:'청년 · 투자 실패',who:'취준생 H씨 (20대)',short:'H씨',debt:4200,debtT:'4,200만원',kind:'코인 투자 실패',pay:'월 22만원 × 36개월',rate:81,res:'3개월 인가',q:'투자로 인한 빚은 안 될 줄 알았는데, 반성문과 계획서를 꼼꼼히 챙겨주신 덕분에 큰 감면을 받았습니다.'},
- {g:'job',seg:'일용직 · 저소득 구간',who:'건설 현장직 M씨 (50대)',short:'M씨',debt:6500,debtT:'6,500만원',kind:'오래된 빚',pay:'월 25만원 × 36개월',rate:86,res:'5개월 인가',q:'10년 전 빚이 계속 따라다녔는데, 이제야 정리했습니다. 서류 준비가 힘들었는데 매니저님이 친절히 다 알려주셨어요.'}];
+ {g:'job',seg:'2030 직장인 · 3천만원 구간',who:'사회초년생 C씨 (IT기업 근무)',short:'C씨',img:'/img/cases/case-c.jpg',f:'조기에 대응해서 *원금의 상당 부분을 탕감받고* 신용회복 중입니다.',debt:3200,debtT:'3,200만원',kind:'카드론/소액대출',pay:'월 28만원 × 36개월',rate:68,res:'3개월 인가',q:'생활비로 시작된 돌려막기가 걷잡을 수 없었는데, 조기에 대응해서 원금의 상당 부분을 탕감받고 신용회복 중입니다.'},
+ {g:'biz',seg:'자영업자 · 1억 이상 구간',who:'부산 식당 운영 A씨 (40대)',short:'A씨',img:'/img/cases/case-a.jpg',f:'깔끔하게 정리해주셔서 *다시 재기할 힘을 얻었습니다.*',debt:18000,debtT:'1억 8,000만원',kind:'사업자금',pay:'월 95만원 × 36개월',rate:81,res:'5개월 인가',q:'폐업 위기에서 변호사님을 만났습니다. 사업자 채무는 복잡하다던데, 깔끔하게 정리해주셔서 다시 재기할 힘을 얻었습니다.'},
+ {g:'job',seg:'공무원·대기업 · 고정소득',who:'공무원 K씨 (40대 외벌이)',short:'K씨',img:'/img/cases/case-k.jpg',f:'철저한 비밀 유지 속에 *인가까지 무사히 마쳤습니다.*',debt:9500,debtT:'9,500만원',kind:'주식/가상화폐',pay:'월 110만원 × 36개월',rate:58,res:'4개월 인가',q:'직장에 알려질까 봐 가장 두려웠는데, 철저한 비밀 유지 속에 인가까지 무사히 마쳤습니다. 이제 급여 압류 걱정 없이 근무합니다.'},
+ {g:'home',seg:'전업주부 · 생활비 채무',who:'주부 L씨 (50대 거제 거주)',short:'L씨',img:'/img/cases/case-l.jpg',f:'낮은 변제금으로 확정해주셔서 *가족들 모르게 새 출발 했습니다.*',debt:5400,debtT:'5,400만원',kind:'가계대출/지인채무',pay:'월 15만원 × 36개월',rate:90,res:'6개월 인가',q:'남편 모르게 불어난 빚 때문에 극단적인 생각까지 했어요. 낮은 변제금으로 확정해주셔서 가족들 모르게 새 출발 했습니다.'},
+ {g:'biz',seg:'프리랜서 · 소득 불규칙',who:'프리랜서 디자이너 P씨 (30대)',short:'P씨',img:'/img/cases/case-p.jpg',f:'프리랜서 맞춤형으로 소득 증빙을 도와주셔서 *무사히 통과되었습니다.*',debt:4800,debtT:'4,800만원',kind:'학자금/연체',pay:'월 32만원 × 36개월',rate:76,res:'4개월 인가',q:'소득이 일정치 않아 거절당할까 걱정했는데, 프리랜서 맞춤형으로 소득 증빙을 도와주셔서 무사히 통과되었습니다.'},
+ {g:'bk',seg:'개인파산 · 기초수급자',who:'무직 S씨 (60대 창원 거주)',short:'S씨',img:'/img/cases/case-s.jpg',f:'파산 면책으로 빚을 전부 탕감받았습니다. *이제야 다시 숨을 쉽니다.*',debt:12000,debtT:'1억 2,000만원',kind:'병원비/연체',pay:'전액 면책 (0원)',rate:100,res:'7개월 확정',q:'몸이 아파 도저히 갚을 능력이 없었는데, 파산 면책으로 빚을 전부 탕감받았습니다. 이제야 다시 숨을 쉽니다.'},
+ {g:'job',seg:'제조업 종사자 · 중숙련공',who:'생산직 J씨 (40대 양산 근무)',short:'J씨',img:'/img/cases/case-j.jpg',f:'신청 직후 금지명령으로 *독촉이 멈춘 게 가장 행복했습니다.*',debt:7800,debtT:'7,800만원',kind:'사채/카드연체',pay:'월 48만원 × 36개월',rate:78,res:'4개월 인가',q:'사채 독촉 때문에 공장까지 찾아올까 봐 매일 떨었습니다. 신청 직후 금지명령으로 독촉이 멈춘 게 가장 행복했습니다.'},
+ {g:'young',seg:'청년 · 투자 실패',who:'취준생 H씨 (20대)',short:'H씨',img:'/img/cases/case-h.jpg',f:'반성문과 계획서를 꼼꼼히 챙겨주신 덕분에 *큰 감면을 받았습니다.*',debt:4200,debtT:'4,200만원',kind:'코인 투자 실패',pay:'월 22만원 × 36개월',rate:81,res:'3개월 인가',q:'투자로 인한 빚은 안 될 줄 알았는데, 반성문과 계획서를 꼼꼼히 챙겨주신 덕분에 큰 감면을 받았습니다.'},
+ {g:'job',seg:'일용직 · 저소득 구간',who:'건설 현장직 M씨 (50대)',short:'M씨',img:'/img/cases/case-m.jpg',f:'10년 전 빚이 계속 따라다녔는데, *이제야 정리했습니다.*',debt:6500,debtT:'6,500만원',kind:'오래된 빚',pay:'월 25만원 × 36개월',rate:86,res:'5개월 인가',q:'10년 전 빚이 계속 따라다녔는데, 이제야 정리했습니다. 서류 준비가 힘들었는데 매니저님이 친절히 다 알려주셨어요.'}];
 
 /* ---------- chart: bars grow in order when visible ---------- */
 var chart=document.getElementById('chart'),chartX=document.getElementById('chartX'),yMax=Math.max.apply(null,CASES.map(function(c){return c.debt;}));
@@ -1288,8 +1318,15 @@ var tabsEl=document.getElementById('tabs'),qEl=document.getElementById('quotes')
 function renderTabs(){tabsEl.innerHTML=TABS.map(function(t){var c=t.k==='all'?CASES.length:CASES.filter(function(x){return x.g===t.k;}).length;
  return '<button type="button" role="tab" class="tab" data-k="'+t.k+'" aria-selected="'+(t.k===cur)+'">'+t.l+'<span class="count">'+c+'</span></button>';}).join('');}
 function renderCases(){var list=CASES.filter(function(c){return cur==='all'||c.g===cur;});
- qEl.innerHTML=list.map(function(c){return '<article class="qcard"><p class="seg-t">'+esc(c.seg)+'</p><h3>'+esc(c.who)+'</h3><dl><dt>채무액</dt><dd>'+c.debtT+'</dd><dt>채무 내역</dt><dd>'+esc(c.kind)+'</dd><dt>월 변제금</dt><dd>'+esc(c.pay)+'</dd><dt>감면율</dt><dd class="hit">▼ '+c.rate+'%</dd><dt>처리 결과</dt><dd>'+c.res+'</dd></dl><q>'+esc(c.q)+'</q><p class="src">홈페이지 성공 사례</p></article>';}).join('');
+ qEl.innerHTML=list.map(function(c){var f=esc(c.f).replace(/\*([^*]+)\*/g,'<em>$1</em>');
+  return '<article class="pcard" tabindex="0" aria-label="'+esc(c.who)+' 사례">'+
+   '<img src="'+c.img+'" alt="" loading="lazy" width="720" height="964">'+
+   '<div class="pc-front"><p class="pc-q">'+f+'</p><p class="pc-who">'+esc(c.who)+'<span class="pc-more">사례 보기</span></p></div>'+
+   '<div class="pc-back"><p class="seg-t">'+esc(c.seg)+'</p><h3>'+esc(c.who)+'</h3><dl><dt>채무액</dt><dd>'+c.debtT+'</dd><dt>채무 내역</dt><dd>'+esc(c.kind)+'</dd><dt>월 변제금</dt><dd>'+esc(c.pay)+'</dd><dt>감면율</dt><dd class="hit">▼ '+c.rate+'%</dd><dt>처리 결과</dt><dd>'+c.res+'</dd></dl><q>'+esc(c.q)+'</q></div>'+
+   '<span class="pc-tag">연출 이미지</span></article>';}).join('');
  if(!reduced)qEl.querySelectorAll('.qcard').forEach(function(el,i){el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,delay:i*50,easing:EASE,fill:'backwards'});});}
+qEl.addEventListener('click',function(e){var c=e.target.closest('.pcard');if(!c||matchMedia('(hover:hover)').matches)return;var on=!c.classList.contains('open');qEl.querySelectorAll('.pcard.open').forEach(function(x){x.classList.remove('open');});if(on){c.classList.add('open');if(typeof gtag==='function')gtag('event','case_open',{case:c.getAttribute('aria-label')});}});
+qEl.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('.pcard');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.classList.toggle('open');}});
 tabsEl.addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;cur=b.dataset.k;renderTabs();renderCases();});
 renderTabs();renderCases();
 /* 사례 카드: 첫 카드부터 차례로 테두리 빛이 한 바퀴씩 (보이는 동안만, 마우스 올리면 멈춤) */
