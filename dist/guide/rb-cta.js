@@ -6,6 +6,8 @@
     '<a class="rbcta-tel" href="tel:'+TEL.replace(/-/g,'')+'">전화 상담</a>'+
     '<a class="rbcta-go" href="/#contact" target="_top">상담 신청</a>';
   document.body.appendChild(bar);document.body.classList.add('has-rbcta');
+  /* 쪽마다 '이 글을 읽은 분들이 많이 묻는 것' (scripts/guide-ask.js) */
+  var ask=document.createElement('script');ask.src='/guide/rb-ask.js?v=1';ask.defer=true;document.body.appendChild(ask);
   function ev(n,p){if(typeof window.gtag==='function')window.gtag('event',n,p);}
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a');if(!a)return;

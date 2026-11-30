@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""채무 안내서(/guide/) HTML에 GA 태그와 하단 상담 띠를 넣는다.
+"""채무 안내서(/guide/) HTML에 GA 태그와 하단 상담 띠를 넣는다. (rb-cta.js 가 쪽마다 질문 구역 rb-ask.js 도 불러옴)
 위즈독스로 guide를 다시 빌드한 뒤 매번 실행:  python3 scripts/inject-guide.py
 (dist/guide, public/guide 둘 다 처리. 이미 넣은 파일은 건너뜀)"""
 import pathlib, shutil
@@ -14,6 +14,7 @@ for base in ('dist/guide', 'public/guide'):
         continue
     shutil.copy(ROOT / 'scripts/guide-cta.css', d / 'rb-cta.css')
     shutil.copy(ROOT / 'scripts/guide-cta.js', d / 'rb-cta.js')
+    shutil.copy(ROOT / 'scripts/guide-ask.js', d / 'rb-ask.js')
     n = 0
     for f in d.rglob('*.html'):
         s = f.read_text(encoding='utf-8')
