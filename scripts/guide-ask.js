@@ -41,6 +41,8 @@
     "stop-collection":["cost","know","card","again"],
     "ulsan-yangsan":["far","which","cost","stop"],
     "which-court":["far","which","cost","court"],
+    "column-spouse-secret-bankruptcy":["home","family2","noinc","stop"],
+    "column-company-secret-rehabilitation":["pay","stop","cost","which"],
     "_":["which","pay","stop","know"]
   };
   var slug=(location.pathname.match(/\/guide\/([^\/]+)\//)||[])[1]||'';
