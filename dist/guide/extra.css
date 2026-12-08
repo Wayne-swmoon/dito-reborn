@@ -2,3 +2,6 @@
 .ph{margin:18px 0 22px}.ph img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:var(--soft)}
 .ph figcaption{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.55}
 @media print{.ph img{max-height:9cm;width:auto;max-width:100%}}
+
+/* 12/9 휴대폰에서 표 첫 칸이 한 글자씩 끊기던 것 */
+.tb td:first-child,.tb th:first-child{min-width:5.5em;word-break:keep-all}
