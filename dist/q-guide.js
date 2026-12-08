@@ -7,7 +7,7 @@
      eyebrow, title, sub   머리 글 (title 안 \n 은 줄바꿈, *낱말* 은 강조색)
      aside                 {text, tel, telLabel} — 머리 아래 작은 줄(전화가 편한 분께)
      items[]               {q, a, href, label}  — q 질문 · a 짧은 답 · href 더 볼 쪽 · label 링크 글
-     free                  {q, ph}  — '직접 적기' 줄(없으면 안 그림)
+     free                  {q, ph, a}  — '직접 적기' 줄(없으면 안 그림) · a 는 안내 문장(없으면 기본, match 가 있으면 '맞는 안내를 바로' 한 줄 더)
      who                   답 말풍선 위 이름표 (예: "전담 매니저")
      form                  {hint, btn, agree, privacyFor, ok, err, submit(전역 함수 이름 — {name, phone, interests, message} → Promise)}
      tag                   접수 때 interests 앞에 붙일 말
@@ -53,7 +53,7 @@
 
   /* 질문 목록 */
   var list=el('ol','qg-list');box.appendChild(list);
-  var all=C.items.slice();if(C.free)all.push({q:C.free.q,free:true,ph:C.free.ph});
+  var all=C.items.slice();if(C.free)all.push({q:C.free.q,free:true,ph:C.free.ph,a:C.free.a});
   var rows=all.map(function(it,i){var li=el('li','qg-row'+(it.free?' qg-free':''));li.style.setProperty('--i',i);
     var b=el('button','qg-q');b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',uid+'-p');
     b.appendChild(el('span','qg-n',C.qa?'Q':(it.free?'+':String(i+1).padStart(2,'0'))));b.appendChild(el('span','qg-qt',it.q));
@@ -95,7 +95,7 @@
   function open(i,user){var it=all[i];if(cur>=0)shut(cur);
     cur=i;rows[i].classList.add('on');rows[i].querySelector('.qg-q').setAttribute('aria-expanded','true');rows[i].appendChild(pan);
     pan.hidden=false;msg.hidden=true;
-    pa.textContent=it.free?'궁금한 것을 한 줄 적어 주세요. 매니저가 읽고 전화드려요.':(it.a||'');
+    pa.textContent=it.free?(it.a||('궁금한 것을 한 줄 적어 주세요.'+((C.match||[]).length?' 적는 동안 맞는 안내를 바로 찾아 보여 드려요.':'')+' 매니저가 읽고 전화드려요.')):(it.a||'');
     if(it.href){pl.href=it.href;pl.textContent=(it.label||'자세히 보기')+' →';pl.hidden=false;}else pl.hidden=true;
     hint.textContent=it.free?'':(F.hint||'');hint.hidden=!!it.free||!F.hint;
     ta.hidden=!it.free;if(it.free)ta.placeholder=it.ph||'';if(it.free)suggest();else sug.hidden=true;

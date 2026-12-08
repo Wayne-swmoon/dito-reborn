@@ -92,7 +92,7 @@
     dl.setAttribute('data-for',b.getAttribute('data-pv-for'));if(dl.showModal)dl.showModal();else dl.setAttribute('open','');
   });
   var c2=document.createElement('link');c2.rel='stylesheet';c2.href='/guide/rb-cta.css?v=2';document.head.appendChild(c2);
-  var V='4';
+  var V='5';
   var l=document.createElement('link');l.rel='stylesheet';l.href='/q-guide.css?v='+V;document.head.appendChild(l);
   var s=document.createElement('script');s.src='/q-guide.js?v='+V;s.defer=true;document.body.appendChild(s);
 })();
