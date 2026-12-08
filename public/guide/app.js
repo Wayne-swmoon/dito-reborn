@@ -40,7 +40,7 @@ const ts=$(".t-share");if(ts)ts.onclick=async()=>{const lb=ts.querySelector("spa
  /* 조문·판례 괄호는 소리로 읽지 않는다. 화면에는 그대로 남는다 */
  const say=t=>t.replace(/\([^()]*(제\s?\d+\s?조|판결|결정|같은 (법|조|항))[^()]*\)/g,"").replace(/\s+/g," ").trim();
  let i=0,playing=false,voices=[];
- const fill=()=>{voices=S.getVoices().filter(v=>/^ko/i.test(v.lang));vs.innerHTML=voices.map((v,k)=>`<option value="${k}">${esc(v.name.replace(/Microsoft |Google /,""))}</option>`).join("");$(".p-vw").hidden=!voices.length;if(!voices.length)st.textContent="이 기기에 한국어 음성이 없어 기본 음성으로 읽습니다"};fill();S.onvoiceschanged=fill;
+ const fill=()=>{voices=S.getVoices().filter(v=>/^ko/i.test(v.lang));vs.innerHTML=voices.map((v,k)=>`<option value="${k}">${esc(v.name.replace(/Microsoft |Google /,""))}</option>`).join("");{let pick=-1,sv="";try{sv=localStorage.getItem("wd_voice")||""}catch(e){}if(sv)pick=voices.findIndex(v=>v.name===sv);if(pick<0)pick=voices.findIndex(v=>/^Google/.test(v.name));if(pick<0)pick=voices.findIndex(v=>!v.localService);if(pick>=0)vs.value=pick}$(".p-vw").hidden=!voices.length;if(!voices.length)st.textContent="이 기기에 한국어 음성이 없어 기본 음성으로 읽습니다"};fill();S.onvoiceschanged=fill;
  const mark=()=>{paras.forEach(p=>p.classList.remove("reading"));const e=paras[i];if(e){e.classList.add("reading");e.scrollIntoView({block:"center",behavior:still?"auto":"smooth"})}if(voices.length||!S.getVoices().length)st.textContent=`${i+1} / ${paras.length}`};
  const speak=()=>{S.cancel();if(i>=paras.length){stop();return}mark();const u=new SpeechSynthesisUtterance(say(paras[i].textContent));u.lang="ko-KR";u.rate=+rt.value;const v=voices[+vs.value];if(v)u.voice=v;u.onend=()=>{if(playing&&u===cur){i++;speak()}};cur=u;S.speak(u)};let cur=null;
  const stop=()=>{playing=false;cur=null;S.cancel();paras.forEach(p=>p.classList.remove("reading"));pl.hidden=true;btn.classList.remove("on")};
@@ -48,7 +48,7 @@ const ts=$(".t-share");if(ts)ts.onclick=async()=>{const lb=ts.querySelector("spa
  btn.onclick=()=>{if(!pl.hidden){stop();return}pl.hidden=false;btn.classList.add("on");i=0;setP(true);speak()};
  pp.onclick=()=>{if(playing){cur=null;S.cancel();setP(false)}else{setP(true);speak()}};
  $(".p-prev").onclick=()=>{i=Math.max(0,i-1);setP(true);speak()};$(".p-next").onclick=()=>{i=Math.min(paras.length-1,i+1);setP(true);speak()};$(".p-close").onclick=stop;
- rt.onchange=vs.onchange=()=>{if(playing)speak()};addEventListener("pagehide",()=>S.cancel());
+ rt.onchange=vs.onchange=()=>{if(playing)speak()};vs.addEventListener("change",()=>{const v=voices[+vs.value];try{if(v)localStorage.setItem("wd_voice",v.name)}catch(e){}});addEventListener("pagehide",()=>S.cancel());
 })();
 /* 승인 화면 시안: 기록은 메모리에만 둔다 */
 $$(".rv-tabs button").forEach(b=>b.onclick=()=>{$$(".rv-tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));$$(".rv-p").forEach((p,k)=>p.hidden=k!==+b.dataset.i)});
