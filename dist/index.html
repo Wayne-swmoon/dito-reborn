@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-trail-title="첫 화면">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -761,7 +761,7 @@ html.font-dandi body,html.font-dandi button,html.font-dandi input,html.font-dand
 }
 </style>
 <link rel="stylesheet" href="/m-short.css?v=4">
-<link rel="stylesheet" href="/q-guide.css?v=3">
+<link rel="stylesheet" href="/q-guide.css?v=4">
 <style>.qg-sec{width:100%;padding-block:0}</style>
 
 <header class="hd" id="hd">
@@ -1382,7 +1382,9 @@ function res(){var s=0,m=0;Q.forEach(function(it){var mx=Math.max.apply(null,it.
  if(ans.debt==='over')tips.push('총 채무가 10억 원을 넘으면 개인회생 대상이 아닙니다. 다른 절차를 상담해 보세요.');
  if(ans.hist==='u5')tips.push('면책 후 5년이 지나지 않았다면 재신청이 제한될 수 있습니다.');
  if(ans.urg==='seize'||ans.overdue==='long')tips.push('압류나 장기 연체가 있다면 신청과 함께 금지명령으로 추심부터 멈출 수 있습니다.');
- qEl2.innerHTML='<p class="res-big">'+(bk?'파산':'<span id="rp">0</span>%')+'</p><span class="res-type">'+type+'</span><h3 class="res-h">'+h+'</h3><ul class="res-list">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul><div class="q-nav"><button class="btn btn-line" type="button" id="qr">다시 진단하기</button><a class="btn btn-acc" href="#contact">이 결과로 상담 신청</a></div>';
+ qEl2.innerHTML='<p class="res-big">'+(bk?'파산':'<span id="rp">0</span>%')+'</p><span class="res-type">'+type+'</span><h3 class="res-h">'+h+'</h3><ul class="res-list">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul><div class="q-nav"><button class="btn btn-line" type="button" id="qr">다시 진단하기</button><a class="btn btn-acc" href="#contact" id="qgo">이 결과로 상담 신청</a></div>';
+ /* 12/8: 결과는 보내지 않음 — 누른 사람만, 상황 설명 칸에 눈에 보이게 적어 둠(지우고 보낼 수 있음) */
+ document.getElementById('qgo').onclick=function(){var c=document.getElementById('c-msg');if(c&&(!c.value||/^(궁금한 것:|자가진단 결과:)/.test(c.value)))c.value='자가진단 결과: '+type+(bk?'':' ('+pct+'%)');};
  if(!bk){var el=document.getElementById('rp'),t0=performance.now();(function step(now){var p=Math.min(1,(now-t0)/1100);el.textContent=Math.round(pct*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);})(t0);}
  document.getElementById('qr').onclick=function(){qi=0;ans={};rq();};}
 rq();
@@ -1452,7 +1454,9 @@ function getDb() {
 }
 window.rebornSubmit = async (d) => {
   const SRC = window.rebornSource ? window.rebornSource() : null;
-  const lines = [d.interests && "궁금한 제도: " + d.interests, d.callTime && "통화 가능 시간: " + d.callTime, d.message && "상황 설명: " + d.message, SRC && SRC.text].filter(Boolean);
+  // 12/8 상담 요약(wz-trail): 들어온 길 · 고른 질문 · 본 쪽 · 방문 — 매니저가 전화 전 10초 안에 보게 맨 위에
+  const SUM = window.wzTrail ? window.wzTrail.summary({ first: SRC ? SRC.first : "" }) : [];
+  const lines = [SUM.length && "[상담 요약]\n" + SUM.join("\n") + "\n", d.interests && "궁금한 제도: " + d.interests, d.callTime && "통화 가능 시간: " + d.callTime, d.message && "상황 설명: " + d.message, SRC && SRC.text].filter(Boolean);
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   // 1) 메일 발송(EmailJS) — 사무장에게 바로 알림이 가는 경로
   const mail = withTimeout(fetch("https://api.emailjs.com/api/v1.0/email/send", {
@@ -1527,13 +1531,30 @@ window.QGUIDE={
   {q:"울산·경남에 살아요",a:"부산·울산·경남에 살거나 일하면 부산회생법원에 신청할 수 있어요. 원하시면 계신 곳까지 찾아가 상담해요.",href:"/guide/which-court/",label:"어느 법원인지 보기"}
  ],
  free:{q:"직접 적을게요",ph:"예) 카드값이 밀려 독촉 전화가 와요"},
+ /* 12/8 v4: 직접 적은 말 속 낱말 → 안내서 쪽 (답 문장 없이 쪽 제목만) */
+ match:[
+  {k:["독촉","추심","압류","통장","전화가","문자가","연락이","찾아와"],href:"/guide/stop-collection/",label:"빚 독촉과 압류는 언제 멈추나요?"},
+  {k:["월급","급여","생계비","변제금","한달에","매달","얼마나갚"],href:"/guide/living-cost-2026/",label:"생계비가 오르면 변제금은 얼마나 줄어드나요?"},
+  {k:["회생","파산","어느쪽","뭐가맞","차이"],href:"/guide/rehabilitation-or-bankruptcy/",label:"개인회생과 개인파산, 나는 어느 쪽인가요?"},
+  {k:["수급","무직","실직","소득이없","소득없","일을못","노령","연금"],href:"/guide/bankruptcy-process/",label:"개인파산은 어떻게 진행되나요?"},
+  {k:["주부","전업","남편","아내","육아"],href:"/guide/homemaker-no-income/",label:"소득 없는 주부도 할 수 있나요?"},
+  {k:["비용","수임료","돈이없","얼마들","기간","오래","몇개월"],href:"/guide/cost-and-duration/",label:"개인회생 비용과 기간은 어느 정도인가요?"},
+  {k:["보증","가족빚","부모","자녀","배우자빚"],href:"/guide/family-guarantor/",label:"파산하면 가족도 빚을 갚아야 하나요?"},
+  {k:["세금","벌금","남는빚","면책후","면책받아도"],href:"/guide/debts-after-discharge/",label:"면책을 받아도 남는 빚이 있나요?"},
+  {k:["울산","양산"],href:"/guide/ulsan-yangsan/",label:"울산·양산이면 어디에 신청하나요?"},
+  {k:["경남","창원","김해","거제","진주","통영","마산"],href:"/guide/gyeongnam/",label:"경남에 산다면 어떻게 하나요?"},
+  {k:["회사","직장","가족","몰래","알려","들키"],href:"/guide/faq/",label:"상담에서 자주 묻는 질문 모음"},
+  {k:["기한","마감","언제까지"],href:"/guide/deadlines/",label:"기한 모아보기"},
+  {k:["사례","후기","비슷한"],href:"/guide/cases/",label:"실제 사례 9건"}
+ ],
  form:{hint:"같은 고민이시면 연락처만 남겨 주세요.",btn:"이 질문으로 상담",privacyFor:true,submit:"rebornSubmit",
   ok:"접수되었습니다. 전담 매니저가 곧 전화드립니다.",err:"접수 중 오류가 났습니다. 010-5094-3679로 전화 주세요."},
  fill:{msg:"#c-msg"},
  track:["#form","#heroQuick","#quickForm"]
 };
 </script>
-<script src="/q-guide.js?v=3" defer></script>
+<script src="/wz-trail.js?v=1" defer></script>
+<script src="/q-guide.js?v=4" defer></script>
 
 </body>
 </html>

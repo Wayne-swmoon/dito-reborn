@@ -1,4 +1,4 @@
-/* 위즈웹 모듈: 한 줄 질문 안내 (q-guide) v3 — 2026-11-27
+/* 위즈웹 모듈: 한 줄 질문 안내 (q-guide) v4 — 2026-11-27 · v4 12/8 낱말로 쪽 안내 · 방문 길 기록
    방문자가 질문 하나를 누르면 → 그 줄 아래로 미리 정한 짧은 답(대화처럼) + 안내서 쪽 링크 + 그 질문이 담긴 상담 접수(연락처만).
    AI가 즉석에서 답하지 않음: 답 문장은 모두 사이트 데이터(window.QGUIDE)에서만 나온다.
    붙이기: <div data-qguide></div> + window.QGUIDE = {...} + <script src="/q-guide.js" defer>
@@ -17,11 +17,16 @@
      qa                    true 면 번호 대신 Q · 답 앞에 A (자주 묻는 질문 모양)
      typing                true 면 답 전에 입력 중 점 0.5초 (기본 끔)
      offset                질문을 눌렀을 때 위에서 띄울 거리(고정 머리 높이, 기본 84)
-   GA 사건: qg_pick{q} · qg_link{q,href} · qg_submit{q} · form_start{form} · form_try{form} · form_leave{form,last}
+     match[]               (v4) {k:[낱말…], href, label, a} — '직접 적기'에 쓴 말에 낱말이 들어 있으면 그 쪽을 바로 안내.
+                           낱말이 가장 많이 맞는 줄 하나만 · 답은 데이터 문장 그대로(즉석 문장 없음) · 맞는 게 없으면 아무것도 안 보임
+     matchHead             (v4) 안내 줄 앞 말 (기본 '이 안내가 먼저 도움이 될 수 있어요')
+   방문 길 기록(v4): 페이지에 /wz-trail.js 가 있으면 누른 질문 · 안내한 쪽을 window.wzTrail 에 남김 → 접수 메일 '상담 요약'
+   GA 사건: qg_pick{q} · qg_link{q,href} · qg_submit{q} · qg_match{href}(v4) · form_start{form} · form_try{form} · form_leave{form,last}
 */
 (function(){
   var C=window.QGUIDE,box=document.querySelector('[data-qguide]');
   function ga(n,p){if(typeof window.gtag==='function')window.gtag('event',n,p||{});}
+  function trail(k,t){if(window.wzTrail)window.wzTrail.add(k,t);}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -65,6 +70,17 @@
   var fm=el('form','qg-form');fm.noValidate=true;pan.appendChild(fm);
   var hint=el('p','qg-hint',F.hint||'');fm.appendChild(hint);
   var ta=el('textarea','qg-ta');ta.rows=2;ta.setAttribute('aria-label','궁금한 것');ta.hidden=true;fm.appendChild(ta);
+  var sug=el('p','qg-sug');sug.hidden=true;sug.setAttribute('aria-live','polite');fm.appendChild(sug);var sugAt=null,sugSeen={};
+  function norm(x){return String(x||'').toLowerCase().replace(/\s+/g,'');}
+  function best(text){var t=norm(text),top=null,hi=0;if(t.length<2)return null;
+    (C.match||[]).forEach(function(m){var n=0;(m.k||[]).forEach(function(w){if(w&&t.indexOf(norm(w))>=0)n+=norm(w).length>1?1:.5;});if(n>hi){hi=n;top=m;}});return top;}
+  function suggest(){var m=best(ta.value);sugAt=m;if(!m){sug.hidden=true;return;}
+    sug.textContent='';sug.appendChild(el('span','qg-sug-h',C.matchHead||'이 안내가 먼저 도움이 될 수 있어요'));
+    if(m.a)sug.appendChild(el('span','qg-sug-a',m.a));
+    var a=el('a','qg-link',(m.label||'자세히 보기')+' →');a.href=m.href;a.addEventListener('click',function(){ga('qg_link',{q:'직접 적음',href:m.href});trail('추천',m.label||m.href);});sug.appendChild(a);
+    sug.hidden=false;if(!sugSeen[m.href]){sugSeen[m.href]=1;ga('qg_match',{href:m.href});}}
+  var sugT;ta.addEventListener('input',function(){clearTimeout(sugT);sugT=setTimeout(suggest,280);});
+
   var row=el('div','qg-in'),tel=el('input','qg-tel');tel.type='tel';tel.inputMode='numeric';tel.autocomplete='tel';
   tel.placeholder='010-0000-0000';tel.setAttribute('aria-label','연락처');
   var sb=el('button','qg-btn',F.btn||'보내기');sb.type='submit';row.appendChild(tel);row.appendChild(sb);fm.appendChild(row);
@@ -82,17 +98,17 @@
     pa.textContent=it.free?'궁금한 것을 한 줄 적어 주세요. 매니저가 읽고 전화드려요.':(it.a||'');
     if(it.href){pl.href=it.href;pl.textContent=(it.label||'자세히 보기')+' →';pl.hidden=false;}else pl.hidden=true;
     hint.textContent=it.free?'':(F.hint||'');hint.hidden=!!it.free||!F.hint;
-    ta.hidden=!it.free;if(it.free)ta.placeholder=it.ph||'';
+    ta.hidden=!it.free;if(it.free)ta.placeholder=it.ph||'';if(it.free)suggest();else sug.hidden=true;
     clearTimeout(tmr);
     if(user&&!still&&C.typing){bub.classList.add('wait');tmr=setTimeout(function(){bub.classList.remove('wait');if(it.free)ta.focus();},520);}
     else bub.classList.remove('wait');
     if(!user)return;
     if(C.fill&&C.fill.msg&&!it.free){var m=document.querySelector(C.fill.msg);
       if(m&&(!m.value||m.getAttribute('data-qg')===m.value)){m.value='궁금한 것: '+it.q;m.setAttribute('data-qg',m.value);}}
-    ga('qg_pick',{q:it.q});
+    ga('qg_pick',{q:it.q});if(!it.free)trail('질문',it.q);
     var r=rows[i].getBoundingClientRect(),top=C.offset||84;if(r.top<top||r.top>innerHeight*.55)window.scrollTo({top:r.top+scrollY-top,behavior:still?'auto':'smooth'});
   }
-  pl.addEventListener('click',function(){if(cur>=0)ga('qg_link',{q:all[cur].q,href:pl.getAttribute('href')});});
+  pl.addEventListener('click',function(){if(cur>=0){ga('qg_link',{q:all[cur].q,href:pl.getAttribute('href')});}});
   function say(t,err){msg.hidden=false;msg.textContent=t;msg.classList.toggle('err',!!err);}
   fm.addEventListener('submit',function(e){e.preventDefault();if(cur<0)return;var it=all[cur];
     var p=tel.value.trim(),free=it.free?ta.value.trim():'';
@@ -100,9 +116,9 @@
     if(p.replace(/\D/g,'').length<9){say('연락처를 숫자로 적어 주세요. 예) 010-1234-5678',1);tel.focus();return;}
     if(!cb.checked){say('개인정보 수집·이용 동의에 체크해 주세요.',1);return;}
     var fn=window[F.submit];if(typeof fn!=='function'){say(F.err||'잠시 후 다시 시도해 주세요.',1);return;}
-    sb.disabled=true;var q=it.free?'직접 적음':it.q;
+    sb.disabled=true;var q=it.free?'직접 적음':it.q;if(it.free){trail('질문','직접 적음: '+free);if(sugAt)trail('추천',sugAt.label||sugAt.href);}
     fn({name:'(이름 미기재)',phone:p,interests:(C.tag?C.tag+': ':'')+q,message:free}).then(function(){
-      say(F.ok||'접수되었습니다.');fm.reset();ga('qg_submit',{q:q});
+      say(F.ok||'접수되었습니다.');fm.reset();sug.hidden=true;ga('qg_submit',{q:q});
     }).catch(function(){say(F.err||'접수 중 오류가 났습니다.',1);}).then(function(){sb.disabled=false;});
   });
 

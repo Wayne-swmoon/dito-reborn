@@ -51,7 +51,8 @@
   /* 접수: 첫 화면 rebornSubmit 과 같은 메일 */
   var EJ={service:"service_mis4a0t",template:"template_lqossxa",publicKey:"Xs8pRzZ0pwaPDIrNA"};
   window.rbAskSubmit=function(d){
-    var lines=[d.interests&&"궁금한 제도: "+d.interests,d.message&&"상황 설명: "+d.message,"들어온 쪽: 채무 안내서 "+location.pathname].filter(Boolean);
+    var SUM=window.wzTrail?window.wzTrail.summary({first:(function(){try{var f=JSON.parse(localStorage.getItem("rb_src")||"null");return f?f.ch+(f.detail?" ("+f.detail+")":""):"";}catch(e){return "";}})()}):[];
+    var lines=[SUM.length&&"[상담 요약]\n"+SUM.join("\n")+"\n",d.interests&&"궁금한 제도: "+d.interests,d.message&&"상황 설명: "+d.message,"들어온 쪽: 채무 안내서 "+location.pathname].filter(Boolean);
     var ctl=('AbortController' in window)?new AbortController():null;var t=setTimeout(function(){if(ctl)ctl.abort();},15000);
     return fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl?ctl.signal:undefined,
       body:JSON.stringify({service_id:EJ.service,template_id:EJ.template,user_id:EJ.publicKey,
@@ -91,7 +92,7 @@
     dl.setAttribute('data-for',b.getAttribute('data-pv-for'));if(dl.showModal)dl.showModal();else dl.setAttribute('open','');
   });
   var c2=document.createElement('link');c2.rel='stylesheet';c2.href='/guide/rb-cta.css?v=2';document.head.appendChild(c2);
-  var V='3';
+  var V='4';
   var l=document.createElement('link');l.rel='stylesheet';l.href='/q-guide.css?v='+V;document.head.appendChild(l);
   var s=document.createElement('script');s.src='/q-guide.js?v='+V;s.defer=true;document.body.appendChild(s);
 })();

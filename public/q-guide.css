@@ -1,4 +1,4 @@
-/* 위즈웹 모듈: 한 줄 질문 안내 (q-guide) v3 — 사용법은 q-guide.js 맨 위
+/* 위즈웹 모듈: 한 줄 질문 안내 (q-guide) v4 — 사용법은 q-guide.js 맨 위
    기본 모양 = 사이트에 녹아드는 차분한 '자주 묻는 질문'(밝은 바탕 · 1px 선 · Q/A). 장식 없음.
    look:"band" 는 짙은 강조색 띠(선택). 색은 사이트 변수(--accent · --ink · --line · --bg-2)를 따름. 누르는 곳 44px 이상 · 입력칸 16px */
 .qg{--qg-a:var(--accent,#0D6E6B);--qg-ink:var(--ink,#141716);--qg-ink3:var(--ink-3,#666C69);--qg-line:var(--line-2,#D6D8D5);
@@ -41,6 +41,11 @@
 .qg-bub.wait .qg-a,.qg-bub.wait .qg-link{display:none}
 .qg-form{margin-top:12px;padding-top:16px;border-top:1px dashed var(--qg-rule)}
 .qg-hint{font-size:15px;color:var(--qg-mute);margin-bottom:10px}
+/* v4 '직접 적기' 낱말 안내 — 장식 없이 왼쪽 선 하나 */
+.qg-sug{margin:2px 0 12px;padding:4px 0 4px 12px;border-left:2px solid var(--qg-a)}
+.qg-sug-h{display:block;font-size:13px;font-weight:600;color:var(--qg-mute)}
+.qg-sug-a{display:block;margin-top:4px;font-size:15px;line-height:1.65;color:var(--qg-fg)}
+.qg-sug .qg-link{min-height:40px}
 .qg-ta{width:100%;margin-bottom:8px;padding:10px 12px;border:1px solid #D6D8D5;border-radius:6px;font:inherit;font-size:16px;resize:vertical;background:#fff;color:#141716}
 .qg-in{display:flex;gap:8px;max-width:560px}
 .qg-tel{flex:1;min-width:0;min-height:50px;padding:0 14px;border:1px solid #D6D8D5;border-radius:6px;font:inherit;font-size:16px;background:#fff;color:#141716}
