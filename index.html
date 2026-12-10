@@ -1470,6 +1470,8 @@ window.rebornSubmit = async (d) => {
     name: d.name, phone: d.phone, email: "미입력", debtAmount: d.debtAmount || "",
     message: lines.join("\n"), type: "상담신청", source: SRC ? SRC.first : "", sourceAt: SRC ? SRC.firstAt : "", sourceLast: SRC ? SRC.last : "", createdAt: f.serverTimestamp()
   })), 15000);
+  // 12/11 새 문의 알림 문자: 위즈웹 공용폰 → 담당 휴대폰 (renewal.wizweb.kr 중계 · 실패해도 접수엔 영향 없음)
+  try { fetch("https://renewal.wizweb.kr/api/site-alert", { method: "POST", keepalive: true, body: JSON.stringify({ name: d.name, phone: d.phone, form: "상담 신청", memo: [d.interests && "궁금한 제도: " + d.interests, d.debtAmount && "채무 " + d.debtAmount, d.message].filter(Boolean).join(" · ") }) }).catch(() => {}); } catch (e) {}
   const [m, s] = await Promise.allSettled([mail, save]);
   if (m.status === "rejected") console.warn("메일 발송 실패:", m.reason);
   if (s.status === "rejected") console.warn("Firebase 저장 실패:", s.reason && (s.reason.code || s.reason));
