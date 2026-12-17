@@ -56,7 +56,7 @@
     var SUM=window.wzTrail?window.wzTrail.summary({first:(function(){try{var f=JSON.parse(localStorage.getItem("rb_src")||"null");return f?f.ch+(f.detail?" ("+f.detail+")":""):"";}catch(e){return "";}})()}):[];
     var lines=[SUM.length&&"[상담 요약]\n"+SUM.join("\n")+"\n",d.interests&&"궁금한 제도: "+d.interests,d.message&&"상황 설명: "+d.message,"들어온 쪽: 채무 안내서 "+location.pathname].filter(Boolean);
     /* 12/11 새 문의 알림 문자 (위즈웹 공용폰 → 담당 휴대폰, 실패해도 접수엔 영향 없음) */
-    try{fetch("https://renewal.wizweb.kr/api/site-alert",{method:"POST",keepalive:true,body:JSON.stringify({name:d.name,phone:d.phone,form:"안내서 질문",memo:[d.interests&&"궁금한 제도: "+d.interests,d.message].filter(Boolean).join(" · ")})}).catch(function(){});}catch(e){}
+    try{fetch("https://renewal.wizweb.kr/api/site-alert",{method:"POST",keepalive:true,body:JSON.stringify({name:d.name,phone:d.phone,checked:!!(window.wzPhoneOk&&window.wzPhoneOk(d.phone)),form:"안내서 질문",memo:[d.interests&&"궁금한 제도: "+d.interests,d.message].filter(Boolean).join(" · ")})}).catch(function(){});}catch(e){}
     var ctl=('AbortController' in window)?new AbortController():null;var t=setTimeout(function(){if(ctl)ctl.abort();},15000);
     return fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl?ctl.signal:undefined,
       body:JSON.stringify({service_id:EJ.service,template_id:EJ.template,user_id:EJ.publicKey,
@@ -96,6 +96,7 @@
     dl.setAttribute('data-for',b.getAttribute('data-pv-for'));if(dl.showModal)dl.showModal();else dl.setAttribute('open','');
   });
   var c2=document.createElement('link');c2.rel='stylesheet';c2.href='/guide/rb-cta.css?v=2';document.head.appendChild(c2);
+  window.WZPHONE={who:'전담 매니저'};var pc=document.createElement('script');pc.src='/phone-check.js?v=1';pc.defer=true;document.body.appendChild(pc);
   var V='5';
   var l=document.createElement('link');l.rel='stylesheet';l.href='/q-guide.css?v='+V;document.head.appendChild(l);
   var s=document.createElement('script');s.src='/q-guide.js?v='+V;s.defer=true;document.body.appendChild(s);
