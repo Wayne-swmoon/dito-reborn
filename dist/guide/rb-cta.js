@@ -18,7 +18,7 @@
   }catch(e){}
   /* 12/8 방문 길 기록(접수 메일 '상담 요약') — 이 쪽 제목을 남김 */
   var tr=document.createElement('script');tr.src='/wz-trail.js?v=1';document.body.appendChild(tr);
-  var ask=document.createElement('script');ask.src='/guide/rb-ask.js?v=3';ask.defer=true;document.body.appendChild(ask);
+  var ask=document.createElement('script');ask.src='/guide/rb-ask.js?v=4';ask.defer=true;document.body.appendChild(ask);
   function ev(n,p){if(typeof window.gtag==='function')window.gtag('event',n,p);}
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a');if(!a)return;

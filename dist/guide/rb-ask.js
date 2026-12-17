@@ -96,7 +96,7 @@
     dl.setAttribute('data-for',b.getAttribute('data-pv-for'));if(dl.showModal)dl.showModal();else dl.setAttribute('open','');
   });
   var c2=document.createElement('link');c2.rel='stylesheet';c2.href='/guide/rb-cta.css?v=2';document.head.appendChild(c2);
-  window.WZPHONE={who:'전담 매니저'};var pc=document.createElement('script');pc.src='/phone-check.js?v=1';pc.defer=true;document.body.appendChild(pc);
+  window.WZPHONE={who:'전담 매니저'};var pc=document.createElement('script');pc.src='/phone-check.js?v=2';pc.defer=true;document.body.appendChild(pc);
   var V='5';
   var l=document.createElement('link');l.rel='stylesheet';l.href='/q-guide.css?v='+V;document.head.appendChild(l);
   var s=document.createElement('script');s.src='/q-guide.js?v='+V;s.defer=true;document.body.appendChild(s);
